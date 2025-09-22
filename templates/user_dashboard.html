@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ro">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard utilizator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container { padding: 2rem 0; }
+        .welcome-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none; border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); backdrop-filter: blur(10px);
+        }
+        .section-card {
+            background: #fff; border: none; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .section-card:hover { transform: translateY(-2px); box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
+        .section-title { color:#2c3e50; font-weight:600; margin-bottom:1.5rem; display:flex; align-items:center; gap:.5rem; }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border:none; border-radius:10px; padding:.75rem 2rem; font-weight:500; transition: all .3s ease;
+        }
+        .btn-primary-custom:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(102,126,234,.4); }
+        .form-control, .form-select {
+            border:2px solid #e9ecef; border-radius:10px; padding:.75rem 1rem; transition: border-color .2s ease;
+        }
+        .form-control:focus, .form-select:focus { border-color:#667eea; box-shadow:0 0 0 .2rem rgba(102,126,234,.25); }
+        .table-custom { border-radius:10px; overflow:hidden; box-shadow:0 5px 15px rgba(0,0,0,.08); }
+        .table-custom thead { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:#fff; }
+        .table-custom thead th { border:none; padding:1rem; font-weight:500; }
+        .table-custom tbody td { padding:1rem; vertical-align:middle; border-color:#f8f9fa; }
+        .badge-status { padding:.5rem 1rem; border-radius:20px; font-size:.875rem; font-weight:500; }
+        .logout-btn {
+            position:absolute; top:1rem; right:1rem;
+            background: rgba(255,255,255,.2); border:1px solid rgba(255,255,255,.3);
+            color:#fff; border-radius:10px; padding:.5rem 1rem; text-decoration:none; transition: all .3s ease;
+        }
+        .logout-btn:hover { background: rgba(255,255,255,.3); color:#fff; text-decoration:none; }
+        .user-info { text-align:center; color:#2c3e50; }
+        .user-name { font-size:2rem; font-weight:700; margin-bottom:.5rem; }
+        .user-department { font-size:1.1rem; color:#6c757d; margin-bottom:0; }
+        @media (max-width: 768px) {
+            .main-container { padding:1rem; }
+            .logout-btn { position:static; display:block; margin:1rem auto 0; text-align:center; }
+            .table-responsive { border-radius:10px; }
+            .user-name { font-size:1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Logout: POST (Django 5) -->
+    <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">
+            <i class="bi bi-box-arrow-right me-1"></i>
+            Ieșire
+        </button>
+    </form>
+
+    <div class="container main-container">
+        <!-- Welcome Section -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="card welcome-card">
+                    <div class="card-body p-4">
+                        <div class="user-info">
+                            <h1 class="user-name">
+                                <i class="bi bi-person-circle text-primary me-2"></i>
+                                Bun venit, {{ request.user.get_full_name|default:request.user.username }}
+                            </h1>
+                            <p class="user-department">
+                                <i class="bi bi-building me-1"></i>
+                                Departament: {{ request.user.department }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Request Form -->
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card section-card mb-4">
+                    <div class="card-body p-4">
+                        <h2 class="section-title">
+                            <i class="bi bi-plus-circle-fill text-success"></i>
+                            Trimite cerere nouă
+                        </h2>
+
+                        <form method="post" action="{% url 'user_dashboard' %}">
+                            {% csrf_token %}
+                            <div class="row">
+                                {% for field in form %}
+                                    <div class="col-md-6 mb-3">
+                                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold">
+                                            {{ field.label }}
+                                        </label>
+                                        {{ field }}  {# clasele Bootstrap vin din TicketForm.widgets #}
+                                        {% if field.errors %}
+                                            <div class="text-danger small mt-1">{{ field.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="text-end mt-3">
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-send-fill me-2"></i>
+                                    Trimite cererea
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- My Requests Table -->
+                <div class="card section-card">
+                    <div class="card-body p-4">
+                        <h2 class="section-title">
+                            <i class="bi bi-list-task text-info"></i>
+                            Cererile mele
+                        </h2>
+
+                        {% if tickets %}
+                            <div class="table-responsive">
+                                <table class="table table-custom mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th><i class="bi bi-printer me-1"></i>Imprimantă</th>
+                                            <th><i class="bi bi-tag me-1"></i>Tip</th>
+                                            <th><i class="bi bi-chat-text me-1"></i>Mesaj</th>
+                                            <th><i class="bi bi-info-circle me-1"></i>Status</th>
+                                            <th><i class="bi bi-calendar me-1"></i>Data</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for t in tickets %}
+                                            <tr>
+                                                <td><strong>#{{ t.id }}</strong></td>
+                                                <td>{{ t.printer }}</td>
+                                                <td><span class="badge bg-secondary">{{ t.get_category_display }}</span></td>
+                                                <td>
+                                                    <span class="text-truncate" style="max-width:200px; display:inline-block;" title="{{ t.message }}">
+                                                        {{ t.message }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge badge-status
+                                                        {% if t.status == 'OPEN' %}bg-warning text-dark
+                                                        {% elif t.status == 'IN_PROGRESS' %}bg-info
+                                                        {% elif t.status == 'RESOLVED' %}bg-success
+                                                        {% elif t.status == 'APPROVED' %}bg-primary
+                                                        {% elif t.status == 'REJECTED' %}bg-danger
+                                                        {% else %}bg-secondary{% endif %}">
+                                                        {{ t.get_status_display }}
+                                                    </span>
+                                                </td>
+                                                <td><small class="text-muted">{{ t.created_at|date:"d-m-Y H:i" }}</small></td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="text-center py-5">
+                                <i class="bi bi-inbox display-1 text-muted"></i>
+                                <h4 class="text-muted mt-3">Nu ai cereri trimise încă</h4>
+                                <p class="text-muted">Începe prin a trimite prima ta cerere folosind formularul de mai sus.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

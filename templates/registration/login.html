@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ro">
+<head><meta charset="utf-8"><title>Login</title></head>
+<body>
+  <h1>Autentificare</h1>
+  {% if form.errors %}<p style="color:red">Credențiale invalide.</p>{% endif %}
+  <form method="post">{% csrf_token %}
+    {{ form.username.label_tag }} {{ form.username }}<br>
+    {{ form.password.label_tag }} {{ form.password }}<br>
+    <button type="submit">Intră</button>
+  </form>
+  <p><a href="{% url 'password_reset' %}">Ai uitat parola?</a></p>
+</body>
+</html>
